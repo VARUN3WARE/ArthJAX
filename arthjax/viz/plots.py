@@ -350,6 +350,80 @@ def plot_real_vs_learned(
     plt.close()
 
 
+def plot_real_vs_learned_ensemble(
+    real_trajectory: np.ndarray,
+    ensemble,
+    output_path: str,
+) -> None:
+    """Real simulator path vs ensemble mean and percentile bands."""
+    from arthjax.world_model.ensemble import EnsembleRollout
+
+    if not isinstance(ensemble, EnsembleRollout):
+        raise TypeError("ensemble must be an EnsembleRollout")
+
+    apply_plot_style()
+    idx = real_trajectory.shape[1] - 4
+    ts = np.arange(len(real_trajectory))
+    mean = ensemble.mean
+    lower = ensemble.lower
+    upper = ensemble.upper
+
+    fig, axes = plt.subplots(2, 2, figsize=(16, 10))
+    fig.patch.set_facecolor("#0f1117")
+    fig.suptitle(
+        f"Neural World Model · Ensemble ({ensemble.members.shape[0]} members, "
+        f"p{ensemble.lower_pct:g}–p{ensemble.upper_pct:g} band)",
+        fontsize=16,
+        fontweight="bold",
+        color="#f0f6fc",
+        y=0.98,
+    )
+
+    macro_labels = [
+        ("Interest Rate", "%", 0),
+        ("Inflation", "%", 1),
+        ("Unemployment", "%", 2),
+        ("Market Sentiment", "index", 3),
+    ]
+    positions = [(0, 0), (0, 1), (1, 0), (1, 1)]
+
+    for (title, ylab, off), (row, col) in zip(macro_labels, positions):
+        ax = axes[row, col]
+        ax.set_facecolor("#161b22")
+        rv = real_trajectory[:, idx + off]
+        mv = mean[:, idx + off] if mean.shape[1] > 4 else mean[:, off]
+        lo = lower[:, idx + off] if lower.shape[1] > 4 else lower[:, off]
+        hi = upper[:, idx + off] if upper.shape[1] > 4 else upper[:, off]
+        if ylab == "%":
+            rv, mv, lo, hi = rv * 100, mv * 100, lo * 100, hi * 100
+        ax.plot(ts, rv, label="Simulator", linewidth=2.5, color=PALETTE["real"], alpha=0.95)
+        ax.plot(
+            ts,
+            _smooth(mv),
+            label="Ensemble mean",
+            linewidth=2,
+            color=PALETTE["learned"],
+            linestyle="--",
+            alpha=0.9,
+        )
+        ax.fill_between(ts, lo, hi, color=PALETTE["learned"], alpha=0.18, label="Uncertainty band")
+        ax.set_title(title, fontweight="bold", color="#f0f6fc")
+        ax.set_ylabel(ylab, color="#8b949e")
+        ax.set_xlabel("Time Step", color="#8b949e")
+        ax.legend(
+            facecolor="#161b22", edgecolor="#30363d", labelcolor="#c9d1d9", fontsize=9
+        )
+        ax.grid(True, alpha=0.35, color="#21262d")
+        ax.tick_params(colors="#8b949e")
+        for spine in ax.spines.values():
+            spine.set_color("#30363d")
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.savefig(output_path, dpi=180, bbox_inches="tight", facecolor="#0f1117")
+    plt.close()
+
+
 def plot_policy_counterfactual(
     metrics_a: dict,
     metrics_b: dict,
