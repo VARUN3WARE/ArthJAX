@@ -129,3 +129,36 @@ def test_latent_world_model_finite(latent_cfg):
     )
     assert learned.shape[0] == latent_cfg.world_model_eval_steps + 1
     assert np.all(np.isfinite(learned))
+
+
+def test_world_model_ensemble_bands(tiny_cfg):
+    """Ensemble rollouts produce finite percentile bands."""
+    from arthjax.world_model.ensemble import rollout_ensemble, train_world_model_ensemble
+
+    key = jr.PRNGKey(99)
+    key, init_key = jr.split(key)
+    state = init_state(tiny_cfg, init_key)
+    step_jit = make_step_jit(tiny_cfg)
+
+    params_list, normalizers, _ = train_world_model_ensemble(
+        state, step_jit, tiny_cfg, key, ensemble_size=2, macro_only=True
+    )
+    real_macro = collect_real_macro_trajectory(
+        state,
+        step_jit,
+        tiny_cfg,
+        jr.PRNGKey(tiny_cfg.world_model_eval_seed),
+        num_steps=tiny_cfg.world_model_eval_steps,
+    )
+    ens = rollout_ensemble(
+        params_list,
+        normalizers,
+        real_macro[0],
+        tiny_cfg,
+        num_steps=len(real_macro) - 1,
+        macro_only=True,
+    )
+    assert ens.members.shape[0] == 2
+    assert ens.mean.shape == ens.lower.shape == ens.upper.shape
+    assert np.all(np.isfinite(ens.mean))
+    assert np.all(ens.lower <= ens.upper + 1e-5)
