@@ -113,9 +113,26 @@ python scripts/run_monte_carlo.py --scenario credit_crunch --runs 20
 
 ---
 
+## Calibration (v1.2.1)
+
+Coarse grid search over a few `EconomyConfig` knobs (`shock_prob`, `growth_base`, `market_revert_rate`) to approach **synthetic** target profiles — not FRED or real CPI/GDP series.
+
+| Profile | Intent |
+|---------|--------|
+| `stable_macro` | Default-economy stylized macro (moderate unemployment, typical facts) |
+| `high_stress` | Elevated credit stress, more GDP step-downs, stronger vol clustering |
+
+```bash
+python scripts/run_calibration.py --list
+python scripts/run_calibration.py --target stable_macro --steps 600
+python scripts/run_calibration.py --target high_stress --quick
+```
+
+---
+
 ## Limitations
 
-- **Not calibrated** to real GDP, CPI, or unemployment series
+- **Not calibrated** to real GDP, CPI, or unemployment series (synthetic targets only)
 - **Fixed agent counts** — scaling to 10k+ agents requires sharding (post v1.0)
 - **Rule-based agents** — no RL or LLM behavior
 - **World model** predicts macro tail only; micro state is frozen during learned rollout
