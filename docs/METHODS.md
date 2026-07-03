@@ -52,6 +52,12 @@ Training uses macro-only transitions collected from simulation rollouts with div
 
 **Evaluation seed:** `EconomyConfig.world_model_eval_seed = 200`
 
+**Uncertainty bands (v1.2.2):** train an ensemble with independent seeds and plot p10–p90 macro bands:
+
+```bash
+python scripts/train_world_model.py --epochs 80 --ensemble 3 --plot
+```
+
 **Target:** macro rollout relative MAE **< 25%** on the standard eval seed (achieved ~14% on default config, CPU).
 
 ```bash

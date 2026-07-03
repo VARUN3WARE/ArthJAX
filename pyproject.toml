@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arthjax"
-version = "1.2.1"
+version = "1.2.2"
 description = "GPU-accelerated agent-based macro simulator with neural world models in JAX"
 readme = "README.md"
 license = { text = "MIT" }
