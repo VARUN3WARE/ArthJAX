@@ -424,6 +424,64 @@ def plot_real_vs_learned_ensemble(
     plt.close()
 
 
+def plot_policy_search(result, output_path: str) -> None:
+    """Scatter of grid trials: inflation coef vs mean unemployment, colored by score."""
+    apply_plot_style()
+    trials = result.trials
+    if not trials:
+        raise ValueError("No policy trials to plot")
+
+    x = np.array([t.overrides.get("taylor_inflation_coef", 1.0) for t in trials])
+    y = np.array([t.mean_unemployment * 100 for t in trials])
+    c = np.array([t.score for t in trials])
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    fig.patch.set_facecolor("#0f1117")
+    ax.set_facecolor("#161b22")
+    sc = ax.scatter(
+        x, y, c=c, cmap="plasma", s=90, alpha=0.9, edgecolors="#30363d", linewidths=0.6
+    )
+    best = result.best
+    ax.scatter(
+        [best.overrides.get("taylor_inflation_coef", 1.0)],
+        [best.mean_unemployment * 100],
+        s=220,
+        facecolors="none",
+        edgecolors=PALETTE["gdp"],
+        linewidths=2.2,
+        label="best",
+        zorder=5,
+    )
+    ax.axhline(
+        result.baseline.mean_unemployment * 100,
+        color=PALETTE["rates"],
+        linestyle=":",
+        alpha=0.7,
+        label="baseline mean unemp",
+    )
+    cb = plt.colorbar(sc, ax=ax)
+    cb.set_label(f"Score ({result.objective})", color="#8b949e")
+    cb.ax.yaxis.set_tick_params(color="#8b949e")
+    ax.set_xlabel("taylor_inflation_coef", color="#8b949e")
+    ax.set_ylabel("Mean unemployment (%)", color="#8b949e")
+    ax.set_title(
+        "Taylor-rule policy search",
+        fontweight="bold",
+        color="#f0f6fc",
+    )
+    ax.legend(
+        facecolor="#161b22", edgecolor="#30363d", labelcolor="#c9d1d9", fontsize=9
+    )
+    ax.grid(True, alpha=0.35, color="#21262d")
+    ax.tick_params(colors="#8b949e")
+    for spine in ax.spines.values():
+        spine.set_color("#30363d")
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=180, bbox_inches="tight", facecolor="#0f1117")
+    plt.close()
+
+
 def plot_policy_counterfactual(
     metrics_a: dict,
     metrics_b: dict,
