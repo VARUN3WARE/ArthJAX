@@ -3,20 +3,23 @@
 | Notebook | Where to run | Description |
 |----------|--------------|-------------|
 | [**Kaggle (live)**](https://www.kaggle.com/code/varunraosfanlkan/arthjax-gpu-macro-abm-world-model) | Kaggle GPU | Published demo — Run All, download charts |
-| [`kaggle.ipynb`](kaggle.ipynb) | Kaggle GPU | Source notebook (install from GitHub) |
+| [`kaggle.ipynb`](kaggle.ipynb) | Kaggle GPU | Source notebook (v1.3: sim + policy CF + WM) |
 | [`demo.ipynb`](demo.ipynb) | Local | Thin wrapper after `pip install -e .` |
 
 ## Run on Kaggle
 
 **Live kernel:** https://www.kaggle.com/code/varunraosfanlkan/arthjax-gpu-macro-abm-world-model
 
-Open → **Run All** → download PNGs from **Output**.
+Open → **Run All** → download PNGs from **Output** (`macro_evolution_v2.png`, `policy_counterfactual.png`, `real_vs_learned_v2.png`, …).
 
-To republish or fork from repo:
+To republish from this repo (after pulling latest `kaggle.ipynb`):
 
-1. Upload [`kaggle.ipynb`](kaggle.ipynb) or use [`kernel-metadata.json`](kernel-metadata.json) with the Kaggle API.
-2. **Accelerator: GPU** · **Internet: On**
-3. Outputs land in `/kaggle/working/`
+```bash
+# requires kaggle CLI + API token
+kaggle kernels push -p notebooks/
+```
+
+Or upload [`kaggle.ipynb`](kaggle.ipynb) in the Kaggle UI. **Accelerator: GPU** · **Internet: On**.
 
 ## Local demo
 
