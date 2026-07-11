@@ -119,6 +119,19 @@ python scripts/run_monte_carlo.py --scenario credit_crunch --runs 20
 
 ---
 
+## Policy search (v1.3)
+
+Coarse Cartesian grid over Taylor-rule knobs (`taylor_inflation_coef`, `taylor_unemployment_coef`, `inflation_target`) with the **same seed** for fair ranking.
+
+Objectives (lower score wins): `balanced`, `low_unemployment`, `low_inflation`, `high_gdp`.
+
+```bash
+python scripts/run_policy_search.py --objective balanced --plot
+python scripts/run_policy_search.py --objective low_unemployment --scenario credit_crunch --quick
+```
+
+---
+
 ## Calibration (v1.2.1)
 
 Coarse grid search over a few `EconomyConfig` knobs (`shock_prob`, `growth_base`, `market_revert_rate`) to approach **synthetic** target profiles — not FRED or real CPI/GDP series.
