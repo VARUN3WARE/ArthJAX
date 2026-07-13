@@ -524,6 +524,60 @@ def plot_policy_counterfactual(
     plt.close()
 
 
+def plot_intervention_counterfactual(
+    metrics_base: dict,
+    metrics_iv: dict,
+    interventions,
+    output_path: str,
+    burn: int = 25,
+    label_intervened: str = "intervened",
+) -> None:
+    """Overlay baseline vs intervened paths; mark intervention times."""
+    apply_plot_style()
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    fig.patch.set_facecolor("#0f1117")
+    fig.suptitle(
+        "Intervention counterfactual (same seed)",
+        fontsize=16,
+        fontweight="bold",
+        color="#f0f6fc",
+        y=0.98,
+    )
+
+    series = [
+        (axes[0, 0], "gdp", "GDP ($)", PALETTE["gdp"]),
+        (axes[0, 1], "credit_stress", "Credit stress (%)", PALETTE["stress"]),
+        (axes[1, 0], "unemployment", "Unemployment (%)", PALETTE["unemployment"]),
+        (axes[1, 1], "sentiment", "Sentiment", PALETTE["sentiment"]),
+    ]
+    for ax, key, ylab, color_a in series:
+        a = metrics_base[key][burn:]
+        b = metrics_iv[key][burn:]
+        scale = 100.0 if key in ("credit_stress", "unemployment", "inflation") else 1.0
+        t = np.arange(burn, burn + len(a))
+        ax.plot(t, a * scale, color=color_a, linewidth=1.8, label="baseline")
+        ax.plot(
+            t,
+            b * scale,
+            color=PALETTE["learned"],
+            linewidth=1.8,
+            linestyle="--",
+            label=label_intervened,
+        )
+        for iv in interventions:
+            if burn <= iv.t < burn + len(a):
+                ax.axvline(iv.t, color="#f85149", alpha=0.35, linestyle=":", linewidth=1.2)
+        style_ax(ax, ylab.replace(" (%)", ""), ylab, xlabel="Step")
+        ax.legend(
+            facecolor="#161b22", edgecolor="#30363d", labelcolor="#f0f6fc", fontsize=8
+        )
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.savefig(output_path, dpi=150, facecolor=fig.get_facecolor())
+    plt.close()
+
+
 def save_all_plots(
     metrics_np: dict,
     output_dir: str,
