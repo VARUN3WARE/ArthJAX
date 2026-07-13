@@ -1,6 +1,6 @@
 """ArthJAX — GPU-accelerated synthetic macro economy in JAX."""
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 __all__ = [
     "__version__",
     "EconomyConfig",

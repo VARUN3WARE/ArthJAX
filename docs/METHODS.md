@@ -132,6 +132,25 @@ python scripts/run_policy_search.py --objective low_unemployment --scenario cred
 
 ---
 
+## Timed interventions (v1.4)
+
+Force a named shock at a chosen timestep via `apply_intervention` / `simulate_with_interventions`:
+
+| Kind | Effect |
+|------|--------|
+| `oil` | Oil index ↑, inflation ↑, energy demand shock |
+| `credit` | Credit stress ↑, rates ↑ |
+| `demand` | Uniform sector demand shock |
+| `rate` | Policy rate shock (mag > 0 = hike) |
+| `sentiment` | Sentiment ↓ |
+
+```bash
+python scripts/run_intervention.py --at 200 --kind credit --magnitude 0.4 --plot
+python scripts/run_intervention.py --intervention 150:oil:0.5 --intervention 300:rate:-0.3 --plot
+```
+
+---
+
 ## Calibration (v1.2.1)
 
 Coarse grid search over a few `EconomyConfig` knobs (`shock_prob`, `growth_base`, `market_revert_rate`) to approach **synthetic** target profiles — not FRED or real CPI/GDP series.

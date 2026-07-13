@@ -63,6 +63,7 @@ python scripts/run_benchmarks.py --steps 600 --plot
 python scripts/train_world_model.py --epochs 80 --plot
 python scripts/run_calibration.py --target stable_macro --quick
 python scripts/run_policy_search.py --objective balanced --quick --plot
+python scripts/run_intervention.py --at 200 --kind credit --magnitude 0.4 --plot
 ```
 
 ### GPU (optional)
